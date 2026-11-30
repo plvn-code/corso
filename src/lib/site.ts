@@ -12,6 +12,8 @@ export const site = {
   /** Manager for orders and questions (Telegram) — changed 2026-11-20 */
   // Never show the personal nickname on the site — only brand wording «Звʼязок з менеджером» (client, 2026-11-25)
   manager: "https://t.me/karina_kulikova",
+  /** CORSO Telegram bot username without «@» (NEXT_PUBLIC_TELEGRAM_BOT) — «Продовжити в Telegram» in the site chat */
+  bot: process.env.NEXT_PUBLIC_TELEGRAM_BOT || "",
   city: "Дніпро",
   address: "вул. Володимира Вернадського, 16",
   cityEn: "Dnipro",

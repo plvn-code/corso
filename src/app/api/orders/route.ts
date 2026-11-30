@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getProduct } from "@/lib/catalog";
 import { clip, notifyManagers } from "@/lib/telegram";
+import { card, contactButton, esc, link, money } from "@/lib/tgformat";
 import { validPrepay } from "@/lib/prepay";
 
 /**
- * Order intake. DEMO stage: validates the order against the catalogue and forwards it to
- * Telegram when TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID are set; otherwise only logs it.
+ * Order intake. Validates the order against the catalogue and sends it to the managers' Telegram group
+ * (CORSO card + status buttons ✅ Прийняти → 📦 Відправлено / ✕ Скасувати); without TELEGRAM_* env only logs it.
  * Online payment is not connected yet (see docs/STATUS.md).
  */
 
@@ -42,9 +43,9 @@ export async function POST(req: Request) {
       const p = getProduct(clip(l.slug, 80));
       if (!p) return null;
       const qty = Math.min(9, Math.max(1, Number(l.qty) || 1));
-      return `• ${p.name} — ${clip(l.color, 40)}, ${clip(l.size, 20)} × ${qty}`;
+      return { p, qty, color: clip(l.color, 40), size: clip(l.size, 20) };
     })
-    .filter(Boolean);
+    .filter((l): l is NonNullable<typeof l> => l !== null);
   const measurements = readMeasurements(body.measurements);
   // Cash on delivery requires an online prepayment of at least PREPAY_MIN
   const cod = /накладений/i.test(clip(body.payment));
@@ -52,26 +53,62 @@ export async function POST(req: Request) {
   if (cod && !validPrepay(prepay)) {
     return NextResponse.json({ ok: false, error: "prepayment" }, { status: 422 });
   }
-  if (!clip(c.name) || !clip(c.phone) || lines.length === 0 || !measurements) {
+  const name = clip(c.name, 80);
+  const phone = clip(c.phone, 40);
+  if (!name || !phone || lines.length === 0 || !measurements) {
     return NextResponse.json({ ok: false, error: "invalid order" }, { status: 422 });
   }
-  const text = [
-    `🛍 Нове замовлення ${clip(body.id, 20)}`,
-    `${clip(c.name)} · ${clip(c.phone, 40)}${c.email ? ` · ${clip(c.email)}` : ""}`,
-    `${clip(body.delivery)}${c.city ? ` — ${clip(c.city)}, ${clip(c.branch)}` : ""}`,
-    `Оплата: ${clip(body.payment)}${cod ? ` — передоплата ${new Intl.NumberFormat("uk-UA").format(prepay)} грн (демо), решта при отриманні` : ""}`,
-    Number(body.discountPct) === 5 ? "🏷 Знижка −5% на перше замовлення (зареєстрований клієнт)" : "",
-    `📏 ${measurements}`,
-    ...lines,
-    c.comment ? `💬 ${clip(c.comment, 500)}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
 
+  // Totals only when every price is known (prices are «₴» until the client's price list).
+  const priced = lines.every((l) => l.p.price != null);
+  const subtotal = priced ? lines.reduce((s, l) => s + (l.p.price ?? 0) * l.qty, 0) : null;
+  const firstOrder = Number(body.discountPct) === 5;
+  const discount = subtotal != null && firstOrder ? Math.round(subtotal * 0.05) : 0;
+  const pieces = lines.reduce((s, l) => s + l.qty, 0);
+  const id = clip(body.id, 20) || `CR-${Date.now().toString().slice(-6)}`;
+
+  const html = card({
+    icon: "🛍",
+    title: "Нове замовлення",
+    id,
+    sections: [
+      { label: "Клієнт", lines: [`<b>${esc(name)}</b>`, esc(phone), !!c.email && esc(clip(c.email, 120))] },
+      {
+        label: "Доставка",
+        lines: [esc(clip(body.delivery, 80) || "—"), !!c.city && `${esc(clip(c.city, 80))}${c.branch ? `, ${esc(clip(c.branch, 120))}` : ""}`],
+      },
+      {
+        label: "Оплата",
+        lines: [
+          esc(clip(body.payment, 80) || "—"),
+          cod && `передоплата <b>${money(prepay)}</b> онлайн (демо) · решта при отриманні`,
+        ],
+      },
+      {
+        label: `Кошик · ${pieces} од.`,
+        lines: lines.map(
+          (l, i) =>
+            `${i + 1}. ${link(`/product/${l.p.slug}`, l.p.name)}\n     ${esc(l.color)} · ${esc(l.size)} × ${l.qty}${l.p.price != null ? ` · ${money(l.p.price * l.qty)}` : ""}`,
+        ),
+      },
+      subtotal != null && {
+        label: "Сума",
+        lines: [
+          discount ? `${money(subtotal)} − ${money(discount)} (−5%)` : "",
+          `<b>${money(subtotal - discount)}</b>`,
+        ],
+      },
+      { label: "Мірки", lines: [`📏 ${esc(measurements)}`] },
+      firstOrder && { label: "Знижка", lines: ["🏷 −5% на перше замовлення (зареєстрований клієнт)"] },
+    ],
+    quote: c.comment ? clip(c.comment, 600) : undefined,
+  });
+
+  const write = contactButton(phone);
   try {
-    await notifyManagers(text);
+    await notifyManagers(html, { flow: "order", links: write ? [write] : [] });
   } catch {
     return NextResponse.json({ ok: false, error: "notify failed" }, { status: 502 });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, id });
 }

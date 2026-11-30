@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GIFT_DESIGNS, GIFT_MESSAGE_MAX, GIFT_VALID_MONTHS, isEmail, isPhone, validAmount } from "@/lib/gift";
 import { clip, notifyManagers } from "@/lib/telegram";
+import { card, contactButton, esc, money } from "@/lib/tgformat";
 
 /**
  * Gift certificate request. DEMO stage: no payment provider yet — the request is validated and sent
@@ -29,18 +30,21 @@ export async function POST(req: Request) {
   if (!ok) return NextResponse.json({ ok: false, error: "invalid" }, { status: 422 });
 
   const id = `GC-${Date.now().toString().slice(-6)}`;
-  const text = [
-    `🎁 Подарунковий сертифікат ${id} — очікує оплати`,
-    `Сума: ${new Intl.NumberFormat("uk-UA").format(amount)} грн · дизайн ${design}`,
-    `Кому: ${clip(to.name, 80)} · ${clip(to.email, 120)}`,
-    `Від: ${clip(from.name, 80)} · ${clip(from.phone, 40)} · ${clip(from.email, 120)}`,
-    `Надіслати: ${sendOn || "одразу після оплати"} · діє ${GIFT_VALID_MONTHS} міс. з дня оплати`,
-    b.message ? `💬 ${clip(b.message, GIFT_MESSAGE_MAX)}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const html = card({
+    icon: "🎁",
+    title: "Подарунковий сертифікат",
+    id,
+    sections: [
+      { label: "Сума", lines: [`<b>${money(amount)}</b> · дизайн ${esc(design)}`, "⏳ очікує оплати (платіжна система ще не підключена)"] },
+      { label: "Кому", lines: [`<b>${esc(clip(to.name, 80))}</b>`, esc(clip(to.email, 120))] },
+      { label: "Від кого", lines: [`<b>${esc(clip(from.name, 80))}</b>`, esc(clip(from.phone, 40)), esc(clip(from.email, 120))] },
+      { label: "Надіслати", lines: [esc(sendOn || "одразу після оплати"), `діє ${GIFT_VALID_MONTHS} міс. з дня оплати`] },
+    ],
+    quote: b.message ? clip(b.message, GIFT_MESSAGE_MAX) : undefined,
+  });
+  const write = contactButton(clip(from.phone, 40));
   try {
-    await notifyManagers(text);
+    await notifyManagers(html, { flow: "gift", links: write ? [write] : [] });
   } catch {
     return NextResponse.json({ ok: false, error: "notify failed" }, { status: 502 });
   }

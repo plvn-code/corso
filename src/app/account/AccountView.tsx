@@ -51,6 +51,14 @@ export function AccountView() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (mode === "up") {
+                // new client → managers' Telegram group («Нова реєстрація», −5% on the first order)
+                void fetch("/api/lead", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ kind: "signup", name: f.name, email: f.email, phone: f.phone }),
+                }).catch(() => {});
+              }
               signIn({ name: f.name || f.email.split("@")[0], email: f.email, phone: f.phone });
             }}
           >

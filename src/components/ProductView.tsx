@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import { formatPrice } from "@/lib/format";
 import { IconClose, IconHeart, IconPlus, IconTelegram } from "./Icons";
 import { site } from "@/lib/site";
+import { openChat } from "./SiteChat";
 import { PREPAY_HREF, PREPAY_MIN } from "@/lib/prepay";
 
 export interface ViewData {
@@ -220,9 +221,9 @@ export function ProductView({ p, initialColor = 0 }: { p: ViewData; initialColor
             <li>{tr("Примірка в магазині у Дніпрі", "Fitting at our Dnipro store")}</li>
             <li>{tr("Оплата онлайн, при отриманні або на рахунок", "Pay online, on delivery or by bank transfer")}</li>
           </ul>
-          <a href={site.manager} target="_blank" rel="noopener noreferrer" className="pdp__ask">
-            <IconTelegram width={16} height={16} /> {tr("Запитати менеджера в Telegram", "Ask our manager on Telegram")}
-          </a>
+          <button type="button" className="pdp__ask" onClick={() => openChat({ about: p.name })}>
+            <IconTelegram width={16} height={16} /> {tr("Запитати про цю модель у чаті", "Ask about this piece in chat")}
+          </button>
 
           <div className="accs">
             <Accordion title={tr("Опис", "Description")} open>

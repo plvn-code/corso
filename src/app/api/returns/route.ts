@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { clip, notifyManagers } from "@/lib/telegram";
+import { card, contactButton, esc } from "@/lib/tgformat";
 
 /** Online return / exchange request (page «Обмін і повернення») → managers' Telegram chat (or log). */
 export async function POST(req: Request) {
@@ -18,20 +19,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 422 });
   }
   const id = `R-${Date.now().toString().slice(-6)}`;
-  const text = [
-    `↩️ Заява на ${kind === "exchange" ? "обмін" : "повернення"} ${id}`,
-    `${name} · ${phone}`,
-    b.order ? `Замовлення: ${clip(b.order, 40)}` : "",
-    `Товар: ${items}`,
-    `Причина: ${clip(b.reason, 120) || "—"}`,
-    kind === "exchange" ? `Бажаний розмір / колір: ${wish}` : "",
-    b.comment ? `💬 ${clip(b.comment, 500)}` : "",
-    "Клієнт підтвердив: товар не був у використанні, бірки й пакування збережено, є чек.",
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const html = card({
+    icon: kind === "exchange" ? "🔄" : "↩️",
+    title: kind === "exchange" ? "Заява на обмін" : "Заява на повернення",
+    id,
+    sections: [
+      { label: "Клієнт", lines: [`<b>${esc(name)}</b>`, esc(phone), !!b.order && `Замовлення: <code>${esc(clip(b.order, 40))}</code>`] },
+      { label: "Товар", lines: [esc(items)] },
+      { label: "Причина", lines: [esc(clip(b.reason, 120) || "—")] },
+      kind === "exchange" && { label: "Бажаний розмір / колір", lines: [esc(wish)] },
+    ],
+    quote: b.comment ? clip(b.comment, 500) : undefined,
+    note: "Клієнт підтвердив: річ не була у використанні, бірки й пакування збережено, є чек.",
+  });
+  const write = contactButton(phone);
   try {
-    await notifyManagers(text);
+    await notifyManagers(html, { flow: "ret", links: write ? [write] : [] });
   } catch {
     return NextResponse.json({ ok: false, error: "notify failed" }, { status: 502 });
   }

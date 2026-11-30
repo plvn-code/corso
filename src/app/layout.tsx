@@ -5,6 +5,7 @@ import { StoreProvider } from "@/lib/store";
 import { Header, type SearchItem } from "@/components/Header";
 import { BagDrawer } from "@/components/BagDrawer";
 import { WelcomePopup } from "@/components/WelcomePopup";
+import { SiteChat } from "@/components/SiteChat";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { products, photo, categoryName, localize } from "@/lib/catalog";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <BagDrawer />
           <WelcomePopup />
+          <SiteChat />
           <Suspense>
             <Reveal />
           </Suspense>

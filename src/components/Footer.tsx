@@ -62,10 +62,13 @@ export function Footer() {
             className="ftr__form"
             onSubmit={(e) => {
               e.preventDefault();
+              const email = new FormData(e.currentTarget).get("email");
+              // → managers' Telegram group («Підписка · The CORSO Letter»)
+              void fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "newsletter", email }) }).catch(() => {});
               setSent(true);
             }}
           >
-            <input type="email" required placeholder="E-mail" aria-label="E-mail" />
+            <input type="email" name="email" required placeholder="E-mail" aria-label="E-mail" />
             <button aria-label={tr("Підписатися", "Subscribe")}>
               <IconArrow />
             </button>
