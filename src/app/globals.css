@@ -704,6 +704,9 @@ ol {
 .cover__pane + .cover__pane {
   display: none;
 }
+.cover__img--d {
+  display: none;
+}
 .cover__pane img {
   object-fit: cover;
   transform: scale(1.08);
@@ -836,6 +839,12 @@ ol {
   }
   .cover__pane + .cover__pane {
     display: block;
+  }
+  .cover__img--m {
+    display: none;
+  }
+  .cover__img--d {
+    display: grid;
   }
   .cover__mast {
     font-size: 15vw;

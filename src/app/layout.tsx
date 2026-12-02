@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: en ? "CORSO — Ukrainian women's clothing brand" : "CORSO — український бренд жіночого одягу", template: "%s — CORSO" },
     description,
-    openGraph: { title: "CORSO Edit Club", description, images: ["/images/editorial/hero-burgundy.jpg"], locale: en ? "en_GB" : "uk_UA", type: "website" },
+    openGraph: { title: "CORSO Edit Club", description, images: ["/images/editorial/hero-feather.jpg"], locale: en ? "en_GB" : "uk_UA", type: "website" },
     robots: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" ? undefined : { index: false, follow: false },
   };
 }

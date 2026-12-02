@@ -155,7 +155,7 @@ export async function POST(req: Request) {
       const g = greeting(m.from);
       const photo = await tg("sendPhoto", {
         chat_id: m.chat.id,
-        photo: url("/images/editorial/hero-burgundy.jpg"),
+        photo: url("/images/editorial/hero-feather.jpg"),
         caption: g.caption,
         parse_mode: "HTML",
         reply_markup: g.keyboard,

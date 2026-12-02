@@ -17,7 +17,7 @@ RATIO = 2 / 3
 FOCUS = {  # photo id -> (x, y) focus for the 2:3 crop; default (0.5, 0.35)
 }
 EDITORIAL = {
-    "hero-burgundy": "g00", "hero-coat": "g10", "hero-shirt": "g02", "hero-navy": "g06",
+    "hero-burgundy": "g00", "hero-coat": "g10", "hero-shirt": "g02",
     "camel-shirt": "g08", "noir-shell": "g03", "navy-skirt": "g05", "grey-coat": "g04",
     "trench-sky": "1049_0", "trench-sky-2": "1156_3", "trench-beige": "1087_3", "trench-black": "1163_3",
     "leather-milk": "1234_2", "leather-burgundy": "1144_1", "burgundy-set": "1096_2",
