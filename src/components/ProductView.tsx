@@ -222,7 +222,7 @@ export function ProductView({ p, initialColor = 0 }: { p: ViewData; initialColor
             <li>{tr("Оплата онлайн, при отриманні або на рахунок", "Pay online, on delivery or by bank transfer")}</li>
           </ul>
           <button type="button" className="pdp__ask" onClick={() => openChat({ about: p.name })}>
-            <IconTelegram width={16} height={16} /> {tr("Запитати про цю модель у чаті", "Ask about this piece in chat")}
+            <IconTelegram width={16} height={16} /> {tr("Запитати про цю модель", "Ask about this piece")}
           </button>
 
           <div className="accs">

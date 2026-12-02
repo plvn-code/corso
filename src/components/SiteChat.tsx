@@ -23,8 +23,10 @@ const KEY = "corso.chat.v1";
 const EVENT = "corso:chat";
 const empty: Saved = { name: "", contact: "", thread: null, msgs: [], thanked: false };
 
+/** Opens the site chat; while the chat is off (bot not configured) falls back to the manager on Telegram. */
 export function openChat(detail: { about?: string; text?: string } = {}) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail }));
+  const handled = !window.dispatchEvent(new CustomEvent(EVENT, { detail, cancelable: true }));
+  if (!handled) window.open(site.manager, "_blank", "noopener,noreferrer");
 }
 
 function load(): Saved {
@@ -76,6 +78,7 @@ export function SiteChat() {
 
   useEffect(() => {
     const on = (e: Event) => {
+      e.preventDefault(); // tells openChat() the chat is mounted
       const d = (e as CustomEvent<{ about?: string; text?: string }>).detail ?? {};
       if (d.about) setAbout(d.about);
       if (d.text) setDraft(d.text);

@@ -13,6 +13,7 @@ import { getLang } from "@/i18n/server";
 import { LangProvider } from "@/i18n/client";
 import type { Lang } from "@/i18n/lang";
 import { site } from "@/lib/site";
+import { tgConfigured } from "@/lib/telegram";
 import "./globals.css";
 
 // Brand type (CORSO logo file): Open Sans for the wordmark / display, Montserrat for everything else.
@@ -62,7 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <BagDrawer />
           <WelcomePopup />
-          <SiteChat />
+          {/* the chat is shown only once the Telegram bot is configured (docs/TELEGRAM.md) — otherwise messages would go nowhere */}
+          {tgConfigured() && <SiteChat />}
           <Suspense>
             <Reveal />
           </Suspense>
