@@ -9,6 +9,8 @@ Brief (2026-11-19): expensive, premium, modern, **Vogue style**, white site mode
 **i18n:** language in cookie `corso_lang` (uk default). Server: `const { lang, tr } = await getTr()` (`src/i18n/server.ts`); client: `const { lang, tr } = useLang()` (`src/i18n/client.tsx`). Write texts inline as `tr("укр", "eng")` — every new visible string needs both. Product texts: Ukrainian in `products.json`, English in `src/data/products.en.json` (same arrays per slug) → `localize(p, lang)` / `getProduct(slug, lang)`. Colour names are English in data. Orders/manager messages stay Ukrainian.
 Read `docs/STATUS.md` first (done / next / open questions).
 
+**Deploy: NEVER from this repo.** The live site corsoedit.com (Vercel `corso`, vladgogal account) runs Влад's own extended codebase (Supabase, Monobank, admin, real Telegram bot), deployed from his machine. This repo is the design/front-end source; hand changes to Влад (2026-12-02: a deploy from here overwrote production and was rolled back).
+
 ## Commands
 ```bash
 npm run build && npx next start -p 3025     # production preview
